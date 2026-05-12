@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package taskplatform.v1;
+
+option java_multiple_files = true;
+option java_package = "com.example.taskplatform.grpc.v1";
+
+service TaskInternalService {
+  rpc GetTask(GetTaskRequest) returns (TaskMessage);
+  rpc ChangeStatus(ChangeStatusRequest) returns (TaskMessage);
+  rpc Heartbeat(WorkerHeartbeatRequest) returns (WorkerHeartbeatResponse);
+}
+
+message GetTaskRequest {
+  string task_id = 1;
+}
+
+message ChangeStatusRequest {
+  string task_id = 1;
+  string status = 2;
+  int64 expected_version = 3;
+}
+
+message TaskMessage {
+  string id = 1;
+  string type = 2;
+  string status = 3;
+  int32 priority = 4;
+  int32 retries = 5;
+  int64 version = 6;
+  string payload_json = 7;
+}
+
+message WorkerHeartbeatRequest {
+  string worker_id = 1;
+  int32 running_tasks = 2;
+  int32 capacity = 3;
+}
+
+message WorkerHeartbeatResponse {
+  bool accepted = 1;
+}

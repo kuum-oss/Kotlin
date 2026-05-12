@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: Distributed Task Processing Platform API
+  version: 0.1.0
+paths:
+  /api/v1/tasks:
+    post:
+      summary: Create a task
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+  /api/v1/tasks/{id}:
+    get:
+      summary: Get task by id
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+    delete:
+      summary: Cancel task
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Cancelled task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+  /api/v1/tasks/{id}/retry:
+    post:
+      summary: Retry a failed or cancelled task
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '202':
+          description: Retry scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+components:
+  parameters:
+    TaskId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    TaskType:
+      type: string
+      enum: [HTTP_JOB, FILE_PROCESSING, DATA_AGGREGATION, AI_INFERENCE, CUSTOM_SCRIPT]
+    TaskStatus:
+      type: string
+      enum: [CREATED, QUEUED, RUNNING, SUCCESS, FAILED, RETRYING, CANCELLED]
+    CreateTaskRequest:
+      type: object
+      required: [type, payload]
+      properties:
+        type:
+          $ref: '#/components/schemas/TaskType'
+        payload:
+          type: object
+        priority:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 0
+        idempotencyKey:
+          type: string
+    Task:
+      type: object
+      required: [id, type, payload, priority, status, retries, version, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/TaskType'
+        payload:
+          type: object
+        priority:
+          type: integer
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        retries:
+          type: integer
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TaskResponse:
+      type: object
+      required: [task]
+      properties:
+        task:
+          $ref: '#/components/schemas/Task'

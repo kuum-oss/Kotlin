@@ -6,8 +6,10 @@ import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -63,7 +65,10 @@ fun Application.module() {
         }
         post("/api/v1/tasks") {
             val upstream = client.post("$taskServiceUrl/api/v1/tasks") {
-                contentType(call.request.contentType())
+                header(
+                    HttpHeaders.ContentType,
+                    call.request.headers[HttpHeaders.ContentType] ?: "application/json",
+                )
                 setBody(call.receiveText())
             }
             call.respondText(upstream.body<String>(), upstream.contentType(), upstream.status)

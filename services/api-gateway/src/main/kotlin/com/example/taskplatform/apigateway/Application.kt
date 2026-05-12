@@ -42,9 +42,10 @@ fun Application.module() {
     install(CallLogging)
     installCorrelationIds()
 
-    val taskServiceUrl = environment.config.propertyOrNull("taskService.url")?.getString()
-        ?: System.getenv("TASK_SERVICE_URL")
-        ?: "http://localhost:8081"
+    val taskServiceUrl =
+        environment.config.propertyOrNull("taskService.url")?.getString()
+            ?: System.getenv("TASK_SERVICE_URL")
+            ?: "http://localhost:8081"
     val client = HttpClient(CIO)
     monitor.subscribe(ApplicationStopped) {
         client.close()
@@ -64,13 +65,14 @@ fun Application.module() {
             )
         }
         post("/api/v1/tasks") {
-            val upstream = client.post("$taskServiceUrl/api/v1/tasks") {
-                header(
-                    HttpHeaders.ContentType,
-                    call.request.headers[HttpHeaders.ContentType] ?: "application/json",
-                )
-                setBody(call.receiveText())
-            }
+            val upstream =
+                client.post("$taskServiceUrl/api/v1/tasks") {
+                    header(
+                        HttpHeaders.ContentType,
+                        call.request.headers[HttpHeaders.ContentType] ?: "application/json",
+                    )
+                    setBody(call.receiveText())
+                }
             call.respondText(upstream.body<String>(), upstream.contentType(), upstream.status)
         }
         get("/api/v1/tasks/{id}") {

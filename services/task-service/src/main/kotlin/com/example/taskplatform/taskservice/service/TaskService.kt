@@ -58,7 +58,13 @@ class TaskService(
         return repository.updateStatus(id, TaskStatus.RETRYING, current.version, clock.now())
             .also {
                 eventPublisher.publish(
-                    TaskStatusChangedEvent(id, current.status, TaskStatus.RETRYING, "Manual retry requested", clock.now()),
+                    TaskStatusChangedEvent(
+                        taskId = id,
+                        previousStatus = current.status,
+                        nextStatus = TaskStatus.RETRYING,
+                        reason = "Manual retry requested",
+                        occurredAt = clock.now(),
+                    ),
                 )
             }
     }
@@ -66,7 +72,15 @@ class TaskService(
     private suspend fun transition(id: UUID, nextStatus: TaskStatus, reason: String): Task {
         val current = get(id)
         val updated = repository.updateStatus(id, nextStatus, current.version, clock.now())
-        eventPublisher.publish(TaskStatusChangedEvent(id, current.status, nextStatus, reason, clock.now()))
+        eventPublisher.publish(
+            TaskStatusChangedEvent(
+                taskId = id,
+                previousStatus = current.status,
+                nextStatus = nextStatus,
+                reason = reason,
+                occurredAt = clock.now(),
+            ),
+        )
         return updated
     }
 

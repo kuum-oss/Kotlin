@@ -4,6 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -24,15 +25,17 @@ class CircuitBreaker(
     var state: CircuitState = CircuitState.CLOSED
         private set
 
+    @Suppress("TooGenericExceptionCaught")
     suspend fun <T> execute(block: suspend () -> T): T {
         beforeCall()
-        return runCatching {
-            block()
-        }.onSuccess {
-            onSuccess()
-        }.onFailure {
+        return try {
+            block().also { onSuccess() }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
             onFailure()
-        }.getOrThrow()
+            throw exception
+        }
     }
 
     private suspend fun beforeCall() = mutex.withLock {

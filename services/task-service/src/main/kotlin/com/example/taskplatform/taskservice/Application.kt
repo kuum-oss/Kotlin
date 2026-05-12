@@ -1,8 +1,8 @@
 package com.example.taskplatform.taskservice
 
 import com.example.taskplatform.shared.model.ErrorResponse
-import com.example.taskplatform.shared.observability.CorrelationIdAttribute
-import com.example.taskplatform.shared.observability.CorrelationIdHeader
+import com.example.taskplatform.shared.observability.CORRELATION_ID_ATTRIBUTE
+import com.example.taskplatform.shared.observability.CORRELATION_ID_HEADER
 import com.example.taskplatform.shared.observability.installCorrelationIds
 import com.example.taskplatform.taskservice.api.taskRoutes
 import com.example.taskplatform.taskservice.queue.LoggingTaskEventPublisher
@@ -75,8 +75,8 @@ fun Application.module() {
 }
 
 private fun correlationId(call: io.ktor.server.application.ApplicationCall): String =
-    if (call.attributes.contains(CorrelationIdAttribute)) {
-        call.attributes[CorrelationIdAttribute]
+    if (call.attributes.contains(CORRELATION_ID_ATTRIBUTE)) {
+        call.attributes[CORRELATION_ID_ATTRIBUTE]
     } else {
-        call.request.headers[CorrelationIdHeader] ?: "unknown"
+        call.request.headers[CORRELATION_ID_HEADER] ?: "unknown"
     }

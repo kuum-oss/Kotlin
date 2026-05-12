@@ -8,13 +8,13 @@ import io.ktor.server.response.header
 import io.ktor.util.AttributeKey
 import java.util.UUID
 
-const val CorrelationIdHeader = "X-Correlation-Id"
-val CorrelationIdAttribute: AttributeKey<String> = AttributeKey("CorrelationId")
+const val CORRELATION_ID_HEADER = "X-Correlation-Id"
+val CORRELATION_ID_ATTRIBUTE: AttributeKey<String> = AttributeKey("CorrelationId")
 
 fun Application.installCorrelationIds() {
     intercept(ApplicationCallPipeline.Plugins) {
-        val correlationId = call.request.header(CorrelationIdHeader) ?: UUID.randomUUID().toString()
-        call.attributes.put(CorrelationIdAttribute, correlationId)
-        call.response.header(CorrelationIdHeader, correlationId)
+        val correlationId = call.request.header(CORRELATION_ID_HEADER) ?: UUID.randomUUID().toString()
+        call.attributes.put(CORRELATION_ID_ATTRIBUTE, correlationId)
+        call.response.header(CORRELATION_ID_HEADER, correlationId)
     }
 }

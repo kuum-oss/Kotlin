@@ -26,12 +26,13 @@ class CircuitBreaker(
 
     suspend fun <T> execute(block: suspend () -> T): T {
         beforeCall()
-        return try {
-            block().also { onSuccess() }
-        } catch (throwable: Throwable) {
+        return runCatching {
+            block()
+        }.onSuccess {
+            onSuccess()
+        }.onFailure {
             onFailure()
-            throw throwable
-        }
+        }.getOrThrow()
     }
 
     private suspend fun beforeCall() = mutex.withLock {

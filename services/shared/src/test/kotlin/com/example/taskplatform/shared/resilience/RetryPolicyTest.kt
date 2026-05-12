@@ -9,11 +9,12 @@ import kotlin.time.Duration.Companion.seconds
 class RetryPolicyTest {
     @Test
     fun `retry delay is capped by max delay`() {
-        val policy = RetryPolicy(
-            initialDelay = 100.milliseconds,
-            maxDelay = 1.seconds,
-            jitterRatio = 0.0,
-        )
+        val policy =
+            RetryPolicy(
+                initialDelay = 100.milliseconds,
+                maxDelay = 1.seconds,
+                jitterRatio = 0.0,
+            )
 
         assertTrue(policy.nextDelay(10) <= 1.seconds)
     }
